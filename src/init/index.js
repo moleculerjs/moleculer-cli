@@ -39,7 +39,7 @@ module.exports = {
 			install: {
 				alias: "i",
 				default: null,
-				describe: "Execute `npm install`",
+				describe: "Install dependencies with Yarn if yarn.lock exists, otherwise npm",
 				type: "boolean"
 			}
 		});
@@ -298,7 +298,10 @@ async function handler(opts) {
 			await templateMeta.metalsmith.after.call(templateMeta, metalsmith, helpers);
 		}
 
-		// Run 'npm install'
+		// Check the generated files after template filters and hooks have run.
+		const installCommand = fs.existsSync(path.join(values.projectPath, "yarn.lock"))
+			? "yarn install"
+			: "npm install";
 		let install;
 		if (opts.install != null) {
 			install = opts.install;
@@ -307,15 +310,16 @@ async function handler(opts) {
 				{
 					type: "confirm",
 					name: "install",
-					message: "Would you like to run 'npm install'?",
+					message: `Would you like to run '${installCommand}'?`,
 					default: true
 				}
 			]);
 			install = answer.install;
 		}
 		if (install) {
-			console.log("\nRunning 'npm install'...");
-			await exeq(["cd " + values.projectPath, "npm install"]);
+			console.log(`\nRunning '${installCommand}'...`);
+			await exeq(["cd " + values.projectPath, installCommand]);
+			// Keep the existing completion flag for template hooks.
 			values.wasNpmInstall = true;
 		}
 
