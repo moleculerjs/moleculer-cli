@@ -42,9 +42,12 @@ moleculer init project my-project --answers answers.json
 # Provide answers inline
 moleculer init project my-project --@name=my-project --@description="My project"
 
-# Skip npm install
+# Skip dependency installation
 moleculer init project my-project --no-install
 ```
+
+When you confirm installation or pass `--install`, the CLI runs `yarn install` if the
+generated project has a `yarn.lock` file in its root. Otherwise, it runs `npm install`.
 
 [**Official templates**](https://github.com/topics/moleculer-template)
 
